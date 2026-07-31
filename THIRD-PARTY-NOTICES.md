@@ -100,8 +100,25 @@ with M5Stack.
 
 ---
 
+## Other libraries — redistributed as dependencies
+
+Standard Android build dependencies, linked via Gradle and packaged into the APK,
+all licensed **Apache-2.0**:
+
+- AndroidX (core-ktx, appcompat, activity-ktx, lifecycle) — Copyright The Android Open Source Project
+- Material Components for Android — Copyright The Android Open Source Project
+- Kotlin standard library and kotlinx-coroutines — Copyright JetBrains s.r.o. and contributors
+
+---
+
 ## Firmware
 
-The binaries this app downloads and flashes are **not** part of it. They are built and
-published by [psonnera/M5_NightscoutMon](https://github.com/psonnera/M5_NightscoutMon)
-(GPL-3.0) and fetched at run time.
+The binaries this app downloads and flashes are **not** part of it. They are fetched at
+run time from the repository being flashed:
+
+- [psonnera/M5_NightscoutMon](https://github.com/psonnera/M5_NightscoutMon) (GPL-3.0) —
+  the Nightscout Wi-Fi monitor
+- [psonnera/M5Stack_xDripMon](https://github.com/psonnera/M5Stack_xDripMon) (GPL-3.0) —
+  the xDrip Bluetooth monitor
+- any GitHub repository the user points the custom-firmware option at, under whatever
+  licence that repository carries
