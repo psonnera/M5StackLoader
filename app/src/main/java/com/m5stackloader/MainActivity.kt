@@ -22,6 +22,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.method.LinkMovementMethod
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -448,11 +449,25 @@ class MainActivity : AppCompatActivity() {
 
             is UiState.Ready -> {
                 statusTitle.text = "Ready to flash"
-                statusDetail.text = "Check this is right, then flash."
+                statusDetail.text = getString(
+                    if (state.boards.size > 1) R.string.ready_pick_board else R.string.ready_check,
+                )
                 deviceCard.visibility = View.VISIBLE
                 deviceModel.text = state.model
                 deviceChip.text = state.chipAndFlash
                 firmwareName.text = "${state.firmwareName}\nversion ${state.firmwareVersion}"
+                // Several supported boards share this chip and the bootloader cannot tell
+                // them apart: let the user say which one is plugged in. M5Stack is preselected.
+                if (state.boards.size > 1) {
+                    boardPickerLayout.visibility = View.VISIBLE
+                    boardPicker.setAdapter(
+                        ArrayAdapter(this@MainActivity, android.R.layout.simple_list_item_1, state.boards),
+                    )
+                    boardPicker.setText(state.boards[state.selectedBoard], false)
+                    boardPicker.setOnItemClickListener { _, _, position, _ -> viewModel.selectBoard(position) }
+                } else {
+                    boardPickerLayout.visibility = View.GONE
+                }
 
                 actionButton.visibility = View.VISIBLE
                 actionButton.text = getString(R.string.flash_button)

@@ -54,12 +54,18 @@ sealed interface UiState {
 
     data class Busy(val message: String, val percent: Int? = null) : UiState
 
-    /** Device identified and firmware chosen; one tap away from flashing. */
+    /**
+     * Device identified and firmware chosen; one tap away from flashing. [boards] lists the
+     * builds this chip can run (M5Stack first); with more than one the screen shows a picker
+     * and [selectedBoard] indexes the current choice.
+     */
     data class Ready(
         val model: String,
         val chipAndFlash: String,
         val firmwareName: String,
         val firmwareVersion: String,
+        val boards: List<String> = emptyList(),
+        val selectedBoard: Int = 0,
     ) : UiState
 
     data class Done(val model: String, val wifiConfigured: Boolean = false) : UiState
@@ -102,6 +108,7 @@ class FlashViewModel(application: Application) : AndroidViewModel(application) {
     private var chip: Chip? = null
     private var flashSize = 0
     private var variant: FirmwareVariant? = null
+    private var candidates: List<FirmwareVariant> = emptyList()
     private var deviceMac: ByteArray? = null
     private var modelName = ""
 
@@ -203,20 +210,51 @@ class FlashViewModel(application: Application) : AndroidViewModel(application) {
 
                 _state.value = UiState.Busy("Looking up the firmware...")
                 val variants = repository.fetchManifest()
-                val selected = DeviceModel.select(detectedChip, flashSize, variants)
-                variant = selected
-                note("Firmware: ${selected.name} (${selected.version})")
-
-                _state.value = UiState.Ready(
-                    model = modelName,
-                    chipAndFlash = "${detectedChip.displayName}, ${FlashSizes.format(flashSize)} flash",
-                    firmwareName = selected.name,
-                    firmwareVersion = selected.version,
-                )
+                val options = DeviceModel.candidates(detectedChip, flashSize, variants)
+                candidates = options
+                applyVariant(options.first())
+                if (options.size > 1) {
+                    note("This chip is used by ${options.size} supported boards - pick yours before flashing.")
+                }
+                _state.value = readyState()
             } catch (e: Exception) {
                 fail(e)
             }
         }
+    }
+
+    /** The user picked another board on the Ready screen: flash that build instead. */
+    fun selectBoard(index: Int) {
+        if (_state.value !is UiState.Ready) return
+        val chosen = candidates.getOrNull(index) ?: return
+        if (chosen === variant) return
+        applyVariant(chosen)
+        _state.value = readyState()
+    }
+
+    /** Settles on [selected]; the model name follows it, since a non-M5 board is not what
+     *  [DeviceModel.describe] assumed from the chip alone. */
+    private fun applyVariant(selected: FirmwareVariant) {
+        variant = selected
+        val c = chip
+        modelName = if (DeviceModel.isM5Stack(selected.path) && c != null) {
+            DeviceModel.describe(c, flashSize)
+        } else {
+            DeviceModel.boardLabel(selected.path)
+        }
+        note("Firmware: ${selected.name} (${selected.version})")
+    }
+
+    private fun readyState(): UiState.Ready {
+        val selected = variant!!
+        return UiState.Ready(
+            model = modelName,
+            chipAndFlash = "${chip?.displayName}, ${FlashSizes.format(flashSize)} flash",
+            firmwareName = selected.name,
+            firmwareVersion = selected.version,
+            boards = candidates.map { DeviceModel.boardLabel(it.path) },
+            selectedBoard = candidates.indexOf(selected).coerceAtLeast(0),
+        )
     }
 
     /** Downloads the binaries and burns them. Only called after the user confirms. */
@@ -541,7 +579,7 @@ class FlashViewModel(application: Application) : AndroidViewModel(application) {
         private const val REPO_FORMAT_ERROR =
             "Enter a repository as https://github.com/owner/repo"
         private const val REPO_CONTENT_ERROR =
-            "That repository has no Binaries/firmware.json with a Basic_4MB, ESP32_16MB, or CoreS3 build."
+            "That repository has no Binaries/firmware.json with a supported build (Basic_4MB, ESP32_16MB, CoreS3, JC3248W535, WS_TouchLCD35, WS_LCD154 or SP_LCD154)."
 
         private const val PLUG_IN_PROMPT = "Plug your M5Stack into this phone with a USB cable."
         private const val MAX_LOG_LINES = 200

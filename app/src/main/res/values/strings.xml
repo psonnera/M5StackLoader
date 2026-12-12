@@ -1,9 +1,12 @@
 <resources>
     <string name="app_name">M5Stack Loader</string>
-    <string name="app_description">Programs an M5Stack (Basic, Core2, or CoreS3) with the M5_NightscoutMon or M5Stack_xDripMon firmware</string>
-    <string name="app_description_nightscout">Programs an M5Stack (Basic, Core2, or CoreS3) with the M5_NightscoutMon firmware</string>
-    <string name="app_description_xdrip">Programs an M5Stack (Basic, Core2, or CoreS3) with the M5Stack_xDripMon firmware</string>
-    <string name="app_description_custom">Programs an M5Stack (Basic, Core2, or CoreS3) with custom firmware from GitHub</string>
+    <string name="app_description">Programs an M5Stack (Basic, Core2, or CoreS3) or a supported ESP32 display board with the M5_NightscoutMon or M5Stack_xDripMon firmware</string>
+    <string name="app_description_nightscout">Programs an M5Stack (Basic, Core2, or CoreS3) or a supported ESP32 display board with the M5_NightscoutMon firmware</string>
+    <string name="app_description_xdrip">Programs an M5Stack (Basic, Core2, or CoreS3) or a supported ESP32 display board with the M5Stack_xDripMon firmware</string>
+    <string name="app_description_custom">Programs an M5Stack (Basic, Core2, or CoreS3) or a supported ESP32 display board with custom firmware from GitHub</string>
+    <string name="ready_check">Check this is right, then flash.</string>
+    <string name="ready_pick_board">Several supported boards use this chip: pick yours, check, then flash.</string>
+    <string name="board_picker_hint">Board</string>
     <string name="flash_button">Flash firmware</string>
     <string name="retry_button">Retry</string>
     <string name="details">Details</string>
@@ -14,7 +17,7 @@
     <string name="mode_xdrip">xDrip monitor (Bluetooth)</string>
     <string name="mode_custom">Custom firmware from GitHub</string>
 
-    <string name="custom_repo_prompt">Enter the GitHub repository to flash from. It must contain a Binaries folder with a firmware.json and a Basic_4MB, ESP32_16MB, or CoreS3 build.</string>
+    <string name="custom_repo_prompt">Enter the GitHub repository to flash from. It must contain a Binaries folder with a firmware.json and at least one supported build (Basic_4MB, ESP32_16MB, CoreS3, or one of the JC3248W535, WS_TouchLCD35, WS_LCD154, SP_LCD154 boards).</string>
     <string name="custom_repo_hint">Repository URL</string>
     <string name="custom_repo_prefix">https://github.com/</string>
     <string name="custom_repo_continue">Continue</string>
